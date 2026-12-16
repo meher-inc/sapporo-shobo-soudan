@@ -871,3 +871,19 @@ test("よくある相談のページ（/soudan）が開け、相談画面へ戻�
   expect(sitemap).toContain("/soudan/inshokuten-kaigyo-80");
   expect((await request.get("/soudan/no-such-page", { maxRedirects: 0 })).status()).toBe(302);
 });
+
+test("使い方と料金のページ（/about）が JS なしで読め、メニューとサイトマップから開ける", async ({ page, request }) => {
+  const res = await request.get("/about");
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain("相談は無料です");
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/about</loc>");
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "メニュー" }).click();
+  await page.getByRole("link", { name: "使い方と料金" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${SERVICE.name}の使い方と料金`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await page.getByRole("link", { name: "相談する", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+});

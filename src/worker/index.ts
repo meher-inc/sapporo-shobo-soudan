@@ -11,6 +11,7 @@ import { withSharedSecrets } from "./secrets";
 import { isTestVisit, markTestUser, rememberVisit } from "./traffic";
 import { eventApi, eventTestApi, recordPageView } from "./events";
 import { guide, publishedScenarios } from "./guide";
+import { ABOUT_TITLE } from "./about.ts";
 import { localTest } from "./test-mode.ts";
 
 const app = new Hono<AppEnv>();
@@ -127,7 +128,7 @@ app.get("/robots.txt", (c) => {
 
 app.get("/sitemap.xml", (c) => {
   const origin = c.env.CANONICAL_ORIGIN ?? new URL(c.req.url).origin;
-  const urls = ["/", "/soudan", ...publishedScenarios().map((s) => `/soudan/${s.slug}`), "/legal/terms", "/legal/privacy", "/legal/tokushoho"]
+  const urls = ["/", "/about", "/soudan", ...publishedScenarios().map((s) => `/soudan/${s.slug}`), "/legal/terms", "/legal/privacy", "/legal/tokushoho"]
     .map((p) => `<url><loc>${origin}${p}</loc></url>`)
     .join("");
   return c.body(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, 200, {
@@ -152,7 +153,7 @@ function homeHead(origin: string) {
     },
   ];
   return [
-    `<link rel="canonical" href="${origin}/">`,
+    `<link rel="canonical" href="${origin}/"><link rel="help" href="/about" title="${ABOUT_TITLE}">`,
     `<meta property="og:type" content="website"><meta property="og:url" content="${origin}/"><meta property="og:site_name" content="${SERVICE.name}"><meta property="og:locale" content="ja_JP">`,
     ...jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`),
   ].join("\n");
