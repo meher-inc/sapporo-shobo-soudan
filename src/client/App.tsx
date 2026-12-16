@@ -701,6 +701,7 @@ export function App({ initialMe }: { initialMe: Me }) {
               </div>
             )}
             <div class="links">
+              <a href="/about">使い方と料金</a>
               <a href="/legal/terms">利用規約</a>
               <a href="/legal/privacy">プライバシーポリシー</a>
               <a href="/legal/tokushoho">特定商取引法に基づく表記</a>
